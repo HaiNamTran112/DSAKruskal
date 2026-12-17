@@ -1,4 +1,5 @@
 #include "GraphInput.h"
+#include <cstddef>
 #include <istream>
 #include <stdexcept>
 #include <string>
@@ -7,7 +8,9 @@ namespace GraphInput {
 void validate(const Graph& graph) {
     if (graph.vertexCount < 0 || graph.vertexCount > MAX_VERTICES ||
         graph.edges.size() > static_cast<std::size_t>(MAX_EDGES)) {
-        throw std::invalid_argument("Counts exceed supported limits (V: 0..1000000, E: 0..2000000).");
+        throw std::invalid_argument(
+            "Counts exceed supported limits (V: 0.." + std::to_string(MAX_VERTICES) +
+            ", E: 0.." + std::to_string(MAX_EDGES) + ").");
     }
     for (std::size_t i = 0; i < graph.edges.size(); ++i) {
         const Edge& edge = graph.edges[i];
@@ -25,9 +28,10 @@ Graph read(std::istream& input) {
         throw std::invalid_argument("V and E must be integers.");
     }
     if (edgeCount < 0 || edgeCount > MAX_EDGES) {
-        throw std::invalid_argument("E must be between 0 and 2000000.");
+        throw std::invalid_argument("E must be between 0 and " + std::to_string(MAX_EDGES) + ".");
     }
     validate(graph);
+    graph.edges.reserve(static_cast<std::size_t>(edgeCount));
     for (int i = 0; i < edgeCount; ++i) {
         Edge edge;
         if (!(input >> edge.from >> edge.to >> edge.weight)) {

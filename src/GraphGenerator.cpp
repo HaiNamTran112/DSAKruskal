@@ -1,11 +1,20 @@
 #include "GraphGenerator.h"
 #include "GraphInput.h"
 #include <algorithm>
+#include <cstdint>
 #include <numeric>
 #include <ostream>
 #include <random>
-#include <set>
 #include <stdexcept>
+#include <unordered_set>
+#include <vector>
+
+namespace {
+inline std::uint64_t packEdgeKey(int a, int b) {
+    return (static_cast<std::uint64_t>(static_cast<std::uint32_t>(a)) << 32) |
+           static_cast<std::uint32_t>(b);
+}
+}
 
 Graph generateGraph(const GeneratorOptions& options) {
     const int n = options.vertices;
@@ -18,15 +27,23 @@ Graph generateGraph(const GeneratorOptions& options) {
     }
     Graph graph;
     graph.vertexCount = n;
-    graph.edges.reserve(options.edges);
+    graph.edges.reserve(static_cast<std::size_t>(options.edges));
     std::mt19937 random(options.seed);
     std::uniform_int_distribution<int> weight(options.minWeight, options.maxWeight);
-    std::set<std::pair<int, int>> pairs;
+
+    std::unordered_set<std::uint64_t> seen;
+    if (options.edges > 0) {
+        seen.reserve(static_cast<std::size_t>(options.edges));
+    }
+
     auto addEdge = [&](int a, int b) {
         if (a == b) return;
         if (a > b) std::swap(a, b);
-        if (pairs.insert({a, b}).second) graph.edges.push_back({a, b, weight(random)});
+        if (seen.insert(packEdgeKey(a, b)).second) {
+            graph.edges.push_back({a, b, weight(random)});
+        }
     };
+
     if (options.connected) {
         // A random spanning tree first guarantees connectivity.
         std::vector<int> order(n);
@@ -38,11 +55,16 @@ Graph generateGraph(const GeneratorOptions& options) {
         }
     }
     if (options.edges > maximum / 2) {
-        // Dense small graphs: enumerate unused pairs instead of retrying duplicates.
+        // Dense graphs: enumerate unused pairs instead of retrying duplicates.
         std::vector<std::pair<int, int>> remaining;
-        for (int a = 0; a < n; ++a)
-            for (int b = a + 1; b < n; ++b)
-                if (!pairs.count({a, b})) remaining.push_back({a, b});
+        remaining.reserve(static_cast<std::size_t>(maximum - static_cast<long long>(graph.edges.size())));
+        for (int a = 0; a < n; ++a) {
+            for (int b = a + 1; b < n; ++b) {
+                if (seen.find(packEdgeKey(a, b)) == seen.end()) {
+                    remaining.push_back({a, b});
+                }
+            }
+        }
         std::shuffle(remaining.begin(), remaining.end(), random);
         for (const auto& pair : remaining) {
             if (graph.edges.size() == static_cast<std::size_t>(options.edges)) break;
