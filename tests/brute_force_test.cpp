@@ -1,7 +1,10 @@
 #include "Kruskal.h"
+#include "Prim.h"
 #include "GraphInput.h"
 #include <climits>
+#include <cstddef>
 #include <iostream>
+#include <string>
 #include <random>
 #include <algorithm>
 #include <vector>
@@ -60,6 +63,15 @@ void compare(const Graph& graph, long long expected) {
         if (!actual.hasSpanningTree || actual.totalWeight != expected || actual.edges.size() != static_cast<std::size_t>(graph.vertexCount - 1))
             throw std::runtime_error("Kruskal disagrees with exhaustive combination enumeration.");
     }
+    Prim primSolver;
+    MSTResult primHeap = primSolver.solveHeap(graph);
+    MSTResult primMatrix = primSolver.solveMatrix(graph);
+    if (!primHeap.hasSpanningTree || primHeap.totalWeight != expected ||
+        primHeap.edges.size() != static_cast<std::size_t>(graph.vertexCount - 1))
+        throw std::runtime_error("Prim (heap) disagrees with exhaustive combination enumeration.");
+    if (!primMatrix.hasSpanningTree || primMatrix.totalWeight != expected ||
+        primMatrix.edges.size() != static_cast<std::size_t>(graph.vertexCount - 1))
+        throw std::runtime_error("Prim (matrix) disagrees with exhaustive combination enumeration.");
 }
 
 int main(int argc, char** argv) {
@@ -92,6 +104,6 @@ int main(int argc, char** argv) {
                 graph.edges.push_back({static_cast<int>(random() % graph.vertexCount), static_cast<int>(random() % graph.vertexCount), static_cast<int>(random() % 21) - 10});
             compare(graph, bruteForce(graph).weight);
         }
-        std::cout << "PASS: 3 fixed fixtures (6..8 vertices) and 100 random graphs, both compression modes.\n";
+        std::cout << "PASS: 3 fixed fixtures (6..8 vertices) and 100 random graphs (Kruskal off/on, PrimHeap, PrimMatrix).\n";
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
 }
