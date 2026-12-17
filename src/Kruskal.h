@@ -3,14 +3,24 @@
 
 #include "Graph.h"
 #include "MSTResult.h"
+#include "UnionFind.h"
 
 class Kruskal {
 public:
-    MSTResult solve(const Graph& graph, bool useCompression = true);
+    MSTResult solve(const Graph& graph,
+                    bool useCompression = true,
+                    UnionMode mode = UnionMode::ByRank);
     // Input edges must already follow Kruskal's weight/from/to ordering.
-    // Used to measure the Union-Find pass separately from sorting.
-    MSTResult solveSorted(const Graph& sortedGraph, bool useCompression = true);
+    // Validates input and sorted order before running the Union-Find pass.
+    MSTResult solveSorted(const Graph& sortedGraph,
+                          bool useCompression = true,
+                          UnionMode mode = UnionMode::ByRank);
+    // Benchmark-only Union-Find pass: assumes caller validated and sorted the graph.
+    MSTResult solveSortedUnchecked(const Graph& sortedGraph,
+                                   bool useCompression = true,
+                                   UnionMode mode = UnionMode::ByRank);
     static void sortEdges(Graph& graph);
+    static bool isSorted(const Graph& graph);
 };
 
 #endif

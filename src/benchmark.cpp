@@ -1,4 +1,5 @@
 #include "GraphGenerator.h"
+#include "GraphInput.h"
 #include "Kruskal.h"
 #include <algorithm>
 #include <chrono>
@@ -25,7 +26,7 @@ int main(int argc, char** argv) {
             file.open(argv[1]);
             if (!file) throw std::runtime_error("Cannot open output CSV.");
         }
-        const char* header = "vertices,edges,seed,repeats,sort_ms,pass_off_ms,pass_on_ms,total_off_ms,total_on_ms,pass_speedup,total_weight,components\n";
+        const char* header = "vertices,edges,seed,repeats,sort_ms,pass_off_ms,pass_on_ms,total_off_ms,total_on_ms,pass_speedup,edges_examined,total_weight,components\n";
         std::cout << header;
         if (file) file << header;
         const int sizes[][2] = {{1000, 5000}, {5000, 25000}, {10000, 50000}, {20000, 100000}, {20000, 300000}};
@@ -34,6 +35,7 @@ int main(int argc, char** argv) {
             options.vertices = size[0]; options.edges = size[1];
             options.minWeight = -1000; options.maxWeight = 1000; options.seed = 42;
             const Graph original = generateGraph(options);
+            GraphInput::validate(original);
             std::vector<double> sorting, passes[2], totals[2];
             MSTResult reference = Kruskal().solve(original);
             // Warm-up, then nine measured trials. Alternate mode order to reduce bias.
@@ -43,13 +45,20 @@ int main(int argc, char** argv) {
                 Kruskal::sortEdges(sorted);
                 double sortTime = elapsed(start);
                 if (trial >= 0) sorting.push_back(sortTime);
+                if (!Kruskal::isSorted(sorted)) {
+                    throw std::runtime_error("Edges are not sorted before benchmark pass.");
+                }
                 for (int turn = 0; turn < 2; ++turn) {
                     int mode = (trial + 1 + turn) % 2;
+                    // Pure Union-Find pass: validation and is_sorted checks are outside timing.
                     start = Clock::now();
-                    MSTResult passResult = Kruskal().solveSorted(sorted, mode != 0);
+                    MSTResult passResult = Kruskal().solveSortedUnchecked(sorted, mode != 0);
                     double passTime = elapsed(start);
+                    // Full Kruskal without input copying overhead measured separately from solveSortedUnchecked.
+                    Graph copyForFull = original;
                     start = Clock::now();
-                    MSTResult fullResult = Kruskal().solve(original, mode != 0);
+                    Kruskal::sortEdges(copyForFull);
+                    MSTResult fullResult = Kruskal().solveSortedUnchecked(copyForFull, mode != 0);
                     double fullTime = elapsed(start);
                     if (passResult.totalWeight != reference.totalWeight || fullResult.totalWeight != reference.totalWeight ||
                         passResult.componentCount != reference.componentCount || fullResult.componentCount != reference.componentCount ||
@@ -58,11 +67,17 @@ int main(int argc, char** argv) {
                     if (trial >= 0) { passes[mode].push_back(passTime); totals[mode].push_back(fullTime); }
                 }
             }
+            const double sortMed = median(sorting);
+            const double passOffMed = median(passes[0]);
+            const double passOnMed = median(passes[1]);
+            const double totalOffMed = median(totals[0]);
+            const double totalOnMed = median(totals[1]);
+            const double passSpeedup = (passOnMed > 0.0) ? (passOffMed / passOnMed) : 0.0;
             auto row = [&](std::ostream& out) {
                 out << std::fixed << std::setprecision(6) << options.vertices << ',' << options.edges << ",42,9,"
-                    << median(sorting) << ',' << median(passes[0]) << ',' << median(passes[1]) << ','
-                    << median(totals[0]) << ',' << median(totals[1]) << ',' << median(passes[0]) / median(passes[1])
-                    << ',' << reference.totalWeight << ',' << reference.componentCount << '\n';
+                    << sortMed << ',' << passOffMed << ',' << passOnMed << ','
+                    << totalOffMed << ',' << totalOnMed << ',' << passSpeedup
+                    << ',' << reference.edgesExamined << ',' << reference.totalWeight << ',' << reference.componentCount << '\n';
             };
             row(std::cout);
             if (file) row(file);
