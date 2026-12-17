@@ -16,6 +16,8 @@ add_library(dsa_core
     src/UnionFind.cpp
     src/Kruskal.h
     src/Kruskal.cpp
+    src/Prim.h
+    src/Prim.cpp
     src/GraphInput.h
     src/GraphInput.cpp
     src/GraphGenerator.h
@@ -55,6 +57,12 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/brute_force_test.cpp")
     add_executable(DSA_brute_force_tests tests/brute_force_test.cpp)
     target_link_libraries(DSA_brute_force_tests PRIVATE dsa_core)
     add_test(NAME BruteForceMST COMMAND DSA_brute_force_tests "${CMAKE_CURRENT_SOURCE_DIR}/examples")
+endif()
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/round2_week2_test.cpp")
+    add_executable(DSA_round2_week2_tests tests/round2_week2_test.cpp)
+    target_link_libraries(DSA_round2_week2_tests PRIVATE dsa_core)
+    add_test(NAME Round2Week2PrimAndDSU COMMAND DSA_round2_week2_tests "${CMAKE_CURRENT_SOURCE_DIR}/examples/round2")
 endif()
 
 option(DSA_BUILD_GUI "Build the basic Windows GUI" ON)
