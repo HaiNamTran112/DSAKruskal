@@ -2,18 +2,20 @@
 #include <stdexcept>
 using namespace std;
 
-UnionFind::UnionFind(int vertexCount, bool compressionEnabled) {
+UnionFind::UnionFind(int vertexCount, bool compressionEnabled, UnionMode mode)
+    : componentCount(vertexCount),
+      useCompression(compressionEnabled),
+      unionMode(mode),
+      totalFindHops(0) {
     if (vertexCount < 0) {
         throw invalid_argument("Vertex count cannot be negative.");
     }
     parent.resize(vertexCount);
-    setSize.resize(vertexCount);
-    componentCount = vertexCount;
-    useCompression = compressionEnabled;
+    setSize.resize(vertexCount, 1);
+    rank.resize(vertexCount, 0);
 
     for (int vertex = 0; vertex < vertexCount; ++vertex) {
         parent[vertex] = vertex;
-        setSize[vertex] = 1;
     }
 }
 
@@ -24,9 +26,10 @@ int UnionFind::findRoot(int vertex) {
     int root = vertex;
     while (parent[root] != root) {
         root = parent[root];
+        ++totalFindHops;
     }
     if (useCompression) {
-        while (parent[vertex] != vertex) {
+        while (parent[vertex] != root) {
             int nextVertex = parent[vertex];
             parent[vertex] = root;
             vertex = nextVertex;
@@ -47,13 +50,32 @@ bool UnionFind::unite(int firstVertex, int secondVertex) {
     if (firstRoot == secondRoot) {
         return false;
     }
-    if (setSize[firstRoot] < setSize[secondRoot]) {
-        int temporary = firstRoot;
-        firstRoot = secondRoot;
-        secondRoot = temporary;
+
+    if (unionMode == UnionMode::ByRank) {
+        if (rank[firstRoot] < rank[secondRoot]) {
+            int temporary = firstRoot;
+            firstRoot = secondRoot;
+            secondRoot = temporary;
+        }
+        parent[secondRoot] = firstRoot;
+        setSize[firstRoot] += setSize[secondRoot];
+        if (rank[firstRoot] == rank[secondRoot]) {
+            ++rank[firstRoot];
+        }
+    } else if (unionMode == UnionMode::BySize) {
+        if (setSize[firstRoot] < setSize[secondRoot]) {
+            int temporary = firstRoot;
+            firstRoot = secondRoot;
+            secondRoot = temporary;
+        }
+        parent[secondRoot] = firstRoot;
+        setSize[firstRoot] += setSize[secondRoot];
+    } else {
+        // Naive union: always attach secondRoot under firstRoot without balancing.
+        parent[secondRoot] = firstRoot;
+        setSize[firstRoot] += setSize[secondRoot];
     }
-    parent[secondRoot] = firstRoot;
-    setSize[firstRoot] += setSize[secondRoot];
+
     --componentCount;
     return true;
 }
@@ -64,4 +86,24 @@ int UnionFind::getComponentCount() const {
 
 int UnionFind::getParent(int vertex) const {
     return parent.at(vertex);
+}
+
+int UnionFind::getSetSize(int vertex) const {
+    return setSize.at(vertex);
+}
+
+int UnionFind::getRank(int vertex) const {
+    return rank.at(vertex);
+}
+
+UnionMode UnionFind::getUnionMode() const {
+    return unionMode;
+}
+
+long long UnionFind::getTotalFindHops() const {
+    return totalFindHops;
+}
+
+void UnionFind::resetFindHops() {
+    totalFindHops = 0;
 }
