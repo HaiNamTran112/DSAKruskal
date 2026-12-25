@@ -65,6 +65,12 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/round2_week2_test.cpp")
     add_test(NAME Round2Week2PrimAndDSU COMMAND DSA_round2_week2_tests "${CMAKE_CURRENT_SOURCE_DIR}/examples/round2")
 endif()
 
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/round2_week3_test.cpp")
+    add_executable(DSA_round2_week3_tests tests/round2_week3_test.cpp)
+    target_link_libraries(DSA_round2_week3_tests PRIVATE dsa_core)
+    add_test(NAME Round2Week3VietnamAndRadix COMMAND DSA_round2_week3_tests "${CMAKE_CURRENT_SOURCE_DIR}/examples/round2")
+endif()
+
 option(DSA_BUILD_GUI "Build the basic Windows GUI" ON)
 if(WIN32 AND DSA_BUILD_GUI)
     add_library(graph_view src/gui/GraphView.cpp src/gui/VertexLabels.cpp)

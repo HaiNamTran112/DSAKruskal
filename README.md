@@ -1,37 +1,35 @@
-# Minimum Spanning Tree with Union-Find
+# Minimum Spanning Tree with Union-Find (`DSAKruskal`)
 
-## Yêu cầu
+Course project (#21) for **Data Structures and Algorithms (`DASA240179E_01FIE`)**, implementing Kruskal's algorithm with Union-Find (`ByRank`, `BySize`, `Naive`, Path Compression, and optional $O(E)$ LSD Radix Sort), Prim's algorithm (Binary Min-Heap + Adjacency Matrix with MSF support), automated verification suites, and Week 3 scaling/Tarjan benchmarks.
 
-- Windows.
-- CLion và trình biên dịch C++11 (MinGW hoặc Visual Studio).
+## Build & Run (macOS / Linux / Windows with CMake + C++11)
 
-## Chạy bằng CLion
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+```
 
-1. Mở CLion, chọn **Open**.
-2. Chọn thư mục dự án có chứa `CMakeLists.txt`.
-3. Chờ CLion tải xong cấu hình CMake.
-4. Ở danh sách cấu hình chạy, chọn **DSA_gui**.
-5. Nhấn nút **Run** hoặc **Shift + F10** để mở giao diện.
+### Run CLI Solver (`kruskal`, `prim-heap`, `prim-matrix`)
 
-Muốn chạy chương trình console, chọn **DSA** thay cho **DSA_gui**.
+```bash
+./build/DSA --algo kruskal < examples/round2/vietnam_cities.txt
+./build/DSA --algo prim-heap < examples/round2/vietnam_cities.txt
+./build/DSA --algo prim-matrix < examples/round2/vietnam_cities.txt
+```
 
-## Chạy bằng PowerShell
+### Run Week 3 Benchmarks & Plots
 
-Mở PowerShell tại thư mục dự án. Cần có CMake và trình biên dịch trong PATH.
+```bash
+./build/DSA_benchmark --mst output/week3_mst_benchmark.csv --crossover output/week3_crossover.csv --repeats 5
+./build/DSA_find_benchmark output/week3_find_benchmark.csv --repeats 5
+python3 scripts/plot_week3.py
+```
+
+### Windows GUI (CLion / PowerShell)
 
 ```powershell
 cmake -S . -B build
 cmake --build build --target DSA_gui --config Release
-```
-
-Nếu dùng MinGW, chạy:
-
-```powershell
 .\build\DSA_gui.exe
-```
-
-Nếu dùng Visual Studio, chạy:
-
-```powershell
-.\build\Release\DSA_gui.exe
 ```
