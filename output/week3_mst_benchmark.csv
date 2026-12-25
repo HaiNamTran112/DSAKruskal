@@ -1,0 +1,8 @@
+case,vertices,edges,density_pct,repeats,kruskal_std_sort_ms,kruskal_dsu_ms,kruskal_std_total_ms,kruskal_radix_sort_ms,kruskal_radix_total_ms,prim_heap_build_ms,prim_heap_solve_ms,prim_heap_total_ms,prim_matrix_build_ms,prim_matrix_solve_ms,prim_matrix_total_ms,fastest_total,fastest_core,matrix_status,total_weight,components
+n1k_sparse,1000,4000,0.8008,5,0.3641,0.0686,0.4366,0.2207,0.2773,0.3077,0.3169,0.6176,0.7509,3.5505,4.5638,Kruskal,Prim-Heap,OK,-6931317,1
+n1k_dense_80pct,1000,400000,80.0801,5,68.7318,0.0834,68.8153,27.1968,27.3008,12.8806,5.1556,18.0885,8.0014,4.2235,13.0296,Prim-Matrix,Prim-Matrix,OK,-9962889,1
+n2k_adversarial_dense,2000,1999000,100.0000,5,212.8792,0.0436,212.9294,81.2265,81.3074,50.8308,328.6831,377.8347,32.2787,16.0679,48.6636,Prim-Matrix,Prim-Matrix,OK,1999,1
+n10k_sparse,10000,40000,0.0800,5,4.8281,0.9772,5.8196,2.0552,2.9221,3.8693,4.4534,8.4305,192.3566,673.9551,867.3057,Kruskal,Prim-Heap,OK,-70086852,1
+n10k_dense,10000,2000000,4.0004,5,359.5952,1.1650,360.7602,147.3636,148.6743,112.3220,50.4430,162.7649,270.7436,714.8075,978.7247,Prim-Heap,Prim-Heap,OK,-99399472,1
+n100k_sparse,100000,400000,0.0080,5,64.4515,12.7015,77.4032,26.2931,40.7106,129.6113,119.5805,254.0548,NA,NA,NA,Kruskal,Kruskal,SKIPPED_OOM_LIMIT,-701410517,1
+n100k_dense_capped,100000,2000000,0.0400,5,323.6541,13.1307,336.1550,125.8395,138.8508,311.6716,200.6763,500.1596,NA,NA,NA,Kruskal,Prim-Heap,SKIPPED_OOM_LIMIT,-939772393,1
